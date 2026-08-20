@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语300词 Roblox风闯关考试器</title>
+<style>
+:root{
+  --ink:#1f2a44; --bg:#eef5ff; --card:#ffffff; --blue:#3a86ff;
+  --green:#45c486; --yellow:#ffd166; --red:#ff6b6b; --purple:#8b5cf6;
+  --shadow:0 10px 0 rgba(31,42,68,.10),0 16px 32px rgba(31,42,68,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+  radial-gradient(circle at 10% 5%,#dff5ff 0 12%,transparent 13%),
+  radial-gradient(circle at 95% 12%,#ffe4f2 0 10%,transparent 11%),
+  linear-gradient(180deg,#eef6ff,#f9fbff);
+  color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  min-height:100vh;
+}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1080px;margin:auto;padding:18px}
+.hero{
+  background:linear-gradient(135deg,#202a44,#344b7a);
+  color:white;border:4px solid #111a2d;border-radius:24px;
+  padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden
+}
+.hero:after{
+  content:"🎮";position:absolute;right:18px;top:4px;font-size:84px;opacity:.16;
+  transform:rotate(-8deg)
+}
+.hero h1{font-size:clamp(25px,5vw,42px);margin:0 0 6px}
+.hero p{margin:0;opacity:.9;font-weight:700}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{background:#ffffff1d;border:2px solid #ffffff33;border-radius:999px;padding:6px 11px;font-weight:800}
+.screen{display:none}.screen.active{display:block}
+.panel{
+  margin-top:18px;background:rgba(255,255,255,.94);border:3px solid #dce6f6;
+  border-radius:22px;padding:20px;box-shadow:var(--shadow)
+}
+.section-title{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:21px}
+.world-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.world-card{
+  border:3px solid transparent;border-radius:18px;padding:15px;text-align:left;
+  min-height:142px;transition:.16s;box-shadow:0 7px 0 rgba(31,42,68,.08)
+}
+.world-card:hover{transform:translateY(-3px)}
+.world-card.selected{outline:5px solid #202a44;transform:translateY(-2px)}
+.world-card h3{margin:0 0 6px;font-size:18px}
+.world-card p{margin:5px 0;font-weight:700}
+.world-card:nth-child(1){background:#dff5ff;border-color:#4dabf7}
+.world-card:nth-child(2){background:#e4f8e8;border-color:#52b788}
+.world-card:nth-child(3){background:#fff4c9;border-color:#f2b134}
+.world-card:nth-child(4){background:#ffe5f1;border-color:#ec6ba8}
+.world-card:nth-child(5){background:#eee8ff;border-color:#8c6bd6}
+.world-card:nth-child(6){background:#ffe8d2;border-color:#f28c45}
+.world-card.all{background:#e7eeff;border-color:#4169e1}
+.progress-mini{height:10px;background:#ffffffaa;border-radius:99px;overflow:hidden;border:1px solid #ffffff}
+.progress-mini span{display:block;height:100%;background:#202a44}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mode{
+  background:#f4f7ff;border:3px solid #d9e3f7;border-radius:17px;padding:14px;
+  text-align:left;min-height:112px;transition:.15s
+}
+.mode:hover{transform:translateY(-2px);border-color:#829bd6}
+.mode.selected{background:#e6efff;border-color:#3a68d8;box-shadow:inset 0 0 0 2px #fff}
+.mode b{display:block;font-size:18px;margin-bottom:5px}
+.mode small{line-height:1.45;font-weight:650}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.control label{font-weight:900;display:block;margin-bottom:6px}
+.control select{
+  width:100%;padding:12px;border:3px solid #dce6f6;border-radius:13px;
+  background:white;font-weight:800;color:var(--ink)
+}
+.primary{
+  width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(#54d397,#35aa74);
+  color:#092c20;font-size:20px;font-weight:1000;box-shadow:0 7px 0 #21875b;margin-top:16px
+}
+.primary:active{transform:translateY(5px);box-shadow:0 2px 0 #21875b}
+.secondary{
+  padding:11px 14px;border:3px solid #ccd9ed;border-radius:13px;background:white;
+  color:var(--ink);font-weight:900;box-shadow:0 4px 0 #ccd9ed
+}
+.danger{border-color:#ffb3b3;background:#fff0f0;box-shadow:0 4px 0 #ffb3b3}
+.topbar{
+  display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;
+  margin-top:18px;background:white;border:3px solid #dce6f6;border-radius:17px;padding:11px
+}
+.progress{height:18px;background:#e8edf7;border-radius:99px;overflow:hidden;border:2px solid #cbd7eb}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#3a86ff,#8b5cf6);transition:.3s}
+.stat{font-weight:1000;white-space:nowrap}
+.quiz-card{
+  margin-top:16px;background:white;border:4px solid #202a44;border-radius:25px;
+  padding:clamp(18px,4vw,34px);box-shadow:var(--shadow);text-align:center;min-height:470px
+}
+.question-type{display:inline-block;background:#edf2ff;color:#3b55a0;border-radius:999px;padding:7px 13px;font-weight:1000}
+.question-number{margin:13px 0 3px;color:#67748c;font-weight:900}
+.prompt{font-size:clamp(29px,6vw,56px);font-weight:1000;margin:18px auto;line-height:1.15;word-break:break-word}
+.prompt.meaning{font-size:clamp(25px,5vw,43px)}
+.subprompt{font-weight:800;color:#67748c;margin-top:-8px}
+.audio-big{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-width:230px;padding:17px 22px;border:4px solid #202a44;border-radius:20px;
+  background:linear-gradient(135deg,#dff5ff,#e9e2ff);font-size:23px;font-weight:1000;
+  box-shadow:0 7px 0 #202a44;margin:20px auto
+}
+.audio-big:active{transform:translateY(5px);box-shadow:0 2px 0 #202a44}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:22px}
+.option{
+  min-height:76px;padding:13px;border:3px solid #ccd9ed;border-radius:17px;
+  background:#f8fbff;font-size:18px;font-weight:900;color:var(--ink);
+  box-shadow:0 5px 0 #ccd9ed;transition:.13s
+}
+.option:hover{transform:translateY(-2px);border-color:#7893c6}
+.option.correct{background:#dcf8e8;border-color:#35aa74;box-shadow:0 5px 0 #35aa74}
+.option.wrong{background:#ffe1e1;border-color:#e74e4e;box-shadow:0 5px 0 #e74e4e}
+.option:disabled{cursor:default;transform:none}
+.spell-box{max-width:570px;margin:22px auto}
+.spell-box input{
+  width:100%;font-size:28px;font-weight:1000;text-align:center;padding:15px;
+  border:4px solid #9db0d1;border-radius:17px;outline:none
+}
+.spell-box input:focus{border-color:#3a86ff;box-shadow:0 0 0 5px #3a86ff22}
+.feedback{
+  display:none;margin:22px auto 0;max-width:700px;border-radius:17px;padding:15px;
+  font-weight:850;text-align:left;line-height:1.6
+}
+.feedback.show{display:block}
+.feedback.good{background:#dcf8e8;border:3px solid #45c486}
+.feedback.bad{background:#ffe5e5;border:3px solid #ff6b6b}
+.answer-word{font-size:24px;font-weight:1000}
+.next-btn{display:none;max-width:360px;margin:16px auto 0}.next-btn.show{display:block}
+.result-emoji{font-size:72px}
+.result-score{font-size:64px;font-weight:1000;margin:4px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.result-box{background:#f1f5ff;border:3px solid #d8e2f4;border-radius:16px;padding:15px}
+.result-box b{display:block;font-size:27px}
+.action-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.wrong-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:470px;overflow:auto}
+.wrong-item{
+  display:grid;grid-template-columns:1fr auto;gap:8px;background:#fff7e8;
+  border:2px solid #f0d194;border-radius:14px;padding:12px;text-align:left
+}
+.wrong-item b{font-size:18px}
+.wrong-item small{display:block;color:#67748c;margin-top:3px}
+.icon-btn{border:0;background:#e5edff;border-radius:10px;padding:8px 11px;font-size:18px}
+.footer-note{text-align:center;color:#68758c;font-weight:700;margin:20px 0;line-height:1.6}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(100px);
+  background:#202a44;color:white;padding:12px 18px;border-radius:13px;font-weight:900;
+  transition:.25s;z-index:10;box-shadow:var(--shadow)
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-20px;font-size:24px;animation:fall 2.2s linear forwards;z-index:20}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+@media(max-width:760px){
+  .world-grid,.mode-grid{grid-template-columns:1fr 1fr}
+  .controls{grid-template-columns:1fr}
+  .options{grid-template-columns:1fr}
+  .topbar{grid-template-columns:auto 1fr auto}.topbar .scoreStat{display:none}
+  .wrong-list{grid-template-columns:1fr}
+}
+@media(max-width:480px){.world-grid,.mode-grid{grid-template-columns:1fr}.app{padding:10px}.quiz-card{min-height:500px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <h1>🎮 英语300词闯关考试器</h1>
+    <p>上海教育出版社｜6个世界 × 每世界50词｜错题不扣命，回到复活点再战</p>
+    <div class="badge-row">
+      <span class="badge">🧠 5种题型</span><span class="badge">👾 Boss混合考</span>
+      <span class="badge">🔊 点击发音</span><span class="badge">📕 自动错题本</span>
+    </div>
+  </header>
+
+  <main id="setupScreen" class="screen active">
+    <section class="panel">
+      <h2 class="section-title">🗺️ 选择考试世界</h2>
+      <div id="worldGrid" class="world-grid"></div>
+    </section>
+    <section class="panel">
+      <h2 class="section-title">🧩 选择考试模式</h2>
+      <div id="modeGrid" class="mode-grid"></div>
+    </section>
+    <section class="panel">
+      <h2 class="section-title">⚙️ 设置本局</h2>
+      <div class="controls">
+        <div class="control"><label>📝 题目数量</label>
+          <select id="countSelect"><option value="10">10题｜快速热身</option><option value="20" selected>20题｜标准考试</option><option value="50">50题｜整关Boss</option></select>
+        </div>
+        <div class="control"><label>🔊 发音方式</label>
+          <select id="audioSource"><option value="auto">自动｜有道优先，本机备用</option><option value="youdao">国内词典音源</option><option value="local">电脑本机语音</option></select>
+        </div>
+        <div class="control"><label>🐢 发音速度</label>
+          <select id="speechRate"><option value="0.65">慢速</option><option value="0.82" selected>学习速度</option><option value="1">正常速度</option></select>
+        </div>
+      </div>
+      <button id="startBtn" class="primary">🚀 进入考试服务器</button>
+      <div class="action-row" style="margin-top:14px">
+        <button id="wrongBookBtn" class="secondary">📕 查看错题本</button>
+        <button id="soundTestBtn" class="secondary">🔊 测试发音 answer</button>
+        <button id="resetBtn" class="secondary danger">🧹 清空本机记录</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="quizScreen" class="screen">
+    <div class="topbar">
+      <button id="quitBtn" class="secondary">← 退出</button>
+      <div class="progress"><span id="progressBar" style="width:0"></span></div>
+      <div class="stat" id="streakStat">🔥 0</div>
+      <div class="stat scoreStat" id="scoreStat">⭐ 0</div>
+    </div>
+    <section class="quiz-card">
+      <span id="questionType" class="question-type"></span>
+      <div id="questionNumber" class="question-number"></div>
+      <div id="questionArea"></div>
+      <div id="options" class="options"></div>
+      <div id="spellBox" class="spell-box" style="display:none">
+        <input id="spellInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文拼写">
+        <button id="submitSpell" class="primary">✅ 提交答案</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+      <button id="nextBtn" class="primary next-btn">下一题 ➜</button>
+    </section>
+  </main>
+
+  <main id="resultScreen" class="screen">
+    <section class="panel" style="text-align:center">
+      <div id="resultEmoji" class="result-emoji">🏆</div>
+      <h2 id="resultTitle">考试完成</h2>
+      <div id="resultScore" class="result-score">0%</div>
+      <div class="result-grid">
+        <div class="result-box"><span>✅ 答对</span><b id="correctCount">0</b></div>
+        <div class="result-box"><span>❌ 答错</span><b id="wrongCount">0</b></div>
+        <div class="result-box"><span>🔥 最高连击</span><b id="bestStreak">0</b></div>
+      </div>
+      <p id="resultMessage" style="font-weight:850"></p>
+      <div class="action-row">
+        <button id="retryBtn" class="primary" style="width:auto;margin:0">🔁 再战一局</button>
+        <button id="reviewWrongBtn" class="secondary">📕 只练本局错题</button>
+        <button id="homeBtn" class="secondary">🏠 返回主页</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="wrongScreen" class="screen">
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2 class="section-title" style="margin:0">📕 复活点错题本</h2>
+        <button id="wrongHomeBtn" class="secondary">🏠 返回</button>
+      </div>
+      <p style="font-weight:750;color:#68758c">错过的词会自动留在这里。点击喇叭听发音，点击“只练错题”进入专属副本。</p>
+      <div id="wrongList" class="wrong-list"></div>
+      <button id="startWrongBtn" class="primary">❤️ 只练错题</button>
+    </section>
+  </main>
+
+  <div class="footer-note">
+    中文近似音只在答题后出现，防止提前泄题。<br>
+    快捷键：选择题按 1–4；拼写题按 Enter；下一题按 Enter。
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const WORDS = [{"id":1,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"I","pron":"爱","meaning":"我"},{"id":2,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"you","pron":"优","meaning":"你；你们"},{"id":3,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"he","pron":"希","meaning":"他"},{"id":4,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"she","pron":"西","meaning":"她"},{"id":5,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"it","pron":"伊特","meaning":"它；这件事"},{"id":6,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"we","pron":"威","meaning":"我们"},{"id":7,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"they","pron":"贼","meaning":"他们；她们；它们"},{"id":8,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"me","pron":"米","meaning":"我（宾格）"},{"id":9,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"him","pron":"黑姆","meaning":"他（宾格）"},{"id":10,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"her","pron":"赫儿","meaning":"她；她的"},{"id":11,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"us","pron":"阿斯","meaning":"我们（宾格）"},{"id":12,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"them","pron":"贼姆","meaning":"他们（宾格）"},{"id":13,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"my","pron":"麦","meaning":"我的"},{"id":14,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"your","pron":"优儿","meaning":"你的；你们的"},{"id":15,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"his","pron":"黑兹","meaning":"他的"},{"id":16,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"our","pron":"奥尔","meaning":"我们的"},{"id":17,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"their","pron":"贼尔","meaning":"他们的"},{"id":18,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"this","pron":"贼斯","meaning":"这；这个"},{"id":19,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"that","pron":"贼特","meaning":"那；那个"},{"id":20,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"these","pron":"贼兹","meaning":"这些"},{"id":21,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"those","pron":"奏兹","meaning":"那些"},{"id":22,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"who","pron":"胡","meaning":"谁"},{"id":23,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"what","pron":"沃特","meaning":"什么"},{"id":24,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"where","pron":"威尔","meaning":"哪里"},{"id":25,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"when","pron":"温","meaning":"什么时候"},{"id":26,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"why","pron":"外","meaning":"为什么"},{"id":27,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"how","pron":"豪","meaning":"怎样；如何"},{"id":28,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"which","pron":"威奇","meaning":"哪一个；哪些"},{"id":29,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"be","pron":"比","meaning":"是；在；成为"},{"id":30,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"have","pron":"哈夫","meaning":"有；吃；进行"},{"id":31,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"do","pron":"杜","meaning":"做；干"},{"id":32,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"can","pron":"坎","meaning":"能；会"},{"id":33,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"will","pron":"威尔","meaning":"将；会"},{"id":34,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"must","pron":"马斯特","meaning":"必须"},{"id":35,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"should","pron":"舒德","meaning":"应该"},{"id":36,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"go","pron":"狗","meaning":"去"},{"id":37,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"come","pron":"卡姆","meaning":"来"},{"id":38,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"get","pron":"盖特","meaning":"得到；到达；变得"},{"id":39,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"make","pron":"梅克","meaning":"做；使"},{"id":40,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"take","pron":"忒克","meaning":"拿；带；乘坐"},{"id":41,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"give","pron":"给夫","meaning":"给"},{"id":42,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"put","pron":"普特","meaning":"放"},{"id":43,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"use","pron":"优兹","meaning":"使用"},{"id":44,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"find","pron":"法因德","meaning":"找到；发现"},{"id":45,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"know","pron":"诺","meaning":"知道；认识"},{"id":46,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"think","pron":"辛克","meaning":"想；认为"},{"id":47,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"want","pron":"旺特","meaning":"想要"},{"id":48,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"need","pron":"尼德","meaning":"需要"},{"id":49,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"like","pron":"莱克","meaning":"喜欢；像"},{"id":50,"level":1,"stage":"🧱 世界1｜新手出生点","source":"基础补漏","word":"help","pron":"海尔普","meaning":"帮助"},{"id":51,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"ask","pron":"艾斯克","meaning":"问"},{"id":52,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"answer","pron":"安色儿","meaning":"回答；答案"},{"id":53,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"say","pron":"塞","meaning":"说"},{"id":54,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"tell","pron":"泰尔","meaning":"告诉"},{"id":55,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"speak","pron":"斯必克","meaning":"说（语言）"},{"id":56,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"talk","pron":"托克","meaning":"交谈"},{"id":57,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"read","pron":"瑞德","meaning":"阅读"},{"id":58,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"write","pron":"赖特","meaning":"写"},{"id":59,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"listen","pron":"利森","meaning":"听"},{"id":60,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"hear","pron":"希尔","meaning":"听见"},{"id":61,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"see","pron":"西","meaning":"看见"},{"id":62,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"look","pron":"卢克","meaning":"看"},{"id":63,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"watch","pron":"沃奇","meaning":"观看"},{"id":64,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"learn","pron":"勒恩","meaning":"学习；学会"},{"id":65,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"study","pron":"斯塔迪","meaning":"学习"},{"id":66,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"teach","pron":"替奇","meaning":"教"},{"id":67,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"work","pron":"沃克","meaning":"工作；起作用"},{"id":68,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"live","pron":"利夫","meaning":"居住；生活"},{"id":69,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"start","pron":"斯达特","meaning":"开始"},{"id":70,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"finish","pron":"菲尼什","meaning":"完成"},{"id":71,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"try","pron":"踹","meaning":"尝试"},{"id":72,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"keep","pron":"基普","meaning":"保持；继续"},{"id":73,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"stop","pron":"斯搭普","meaning":"停止"},{"id":74,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"play","pron":"普雷","meaning":"玩；打球；演奏"},{"id":75,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"eat","pron":"伊特","meaning":"吃"},{"id":76,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"drink","pron":"追英克","meaning":"喝"},{"id":77,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"sleep","pron":"斯利普","meaning":"睡觉"},{"id":78,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"walk","pron":"沃克","meaning":"走路"},{"id":79,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"run","pron":"燃","meaning":"跑"},{"id":80,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"sit","pron":"西特","meaning":"坐"},{"id":81,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"stand","pron":"斯丹德","meaning":"站"},{"id":82,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"open","pron":"欧喷","meaning":"打开"},{"id":83,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"close","pron":"克楼兹","meaning":"关闭"},{"id":84,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"call","pron":"考尔","meaning":"打电话；称呼"},{"id":85,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"meet","pron":"米特","meaning":"遇见；会面"},{"id":86,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"wait","pron":"威特","meaning":"等待"},{"id":87,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"turn","pron":"特恩","meaning":"转动；转弯"},{"id":88,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"buy","pron":"拜","meaning":"买"},{"id":89,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"decide","pron":"迪赛德","meaning":"决定"},{"id":90,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"plan","pron":"普兰","meaning":"计划"},{"id":91,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"hope","pron":"后普","meaning":"希望"},{"id":92,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"if","pron":"伊夫","meaning":"如果"},{"id":93,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"because","pron":"比考兹","meaning":"因为"},{"id":94,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"so","pron":"搜","meaning":"所以；如此"},{"id":95,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"but","pron":"巴特","meaning":"但是"},{"id":96,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"and","pron":"安德","meaning":"和；并且"},{"id":97,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"or","pron":"奥尔","meaning":"或者"},{"id":98,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"than","pron":"赞","meaning":"比"},{"id":99,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"before","pron":"比佛","meaning":"在……之前"},{"id":100,"level":2,"stage":"🏃 世界2｜动词跑酷城","source":"基础补漏","word":"after","pron":"阿夫特儿","meaning":"在……之后"},{"id":101,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"in","pron":"因","meaning":"在……里面；在某时段"},{"id":102,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"on","pron":"昂","meaning":"在……上面；在某日"},{"id":103,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"at","pron":"艾特","meaning":"在；在某时刻"},{"id":104,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"to","pron":"图","meaning":"到；向"},{"id":105,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"from","pron":"弗朗姆","meaning":"从；来自"},{"id":106,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"for","pron":"佛儿","meaning":"为了；给"},{"id":107,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"with","pron":"威兹","meaning":"和；带有"},{"id":108,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"without","pron":"威扫特","meaning":"没有"},{"id":109,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"about","pron":"额鲍特","meaning":"关于；大约"},{"id":110,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"into","pron":"因图","meaning":"进入"},{"id":111,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"over","pron":"欧沃儿","meaning":"在……上方；超过"},{"id":112,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"under","pron":"安德儿","meaning":"在……下面"},{"id":113,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"between","pron":"比特温","meaning":"在……之间"},{"id":114,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"not","pron":"纳特","meaning":"不"},{"id":115,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"very","pron":"外瑞","meaning":"非常"},{"id":116,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"always","pron":"奥威兹","meaning":"总是"},{"id":117,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"usually","pron":"优如额利","meaning":"通常"},{"id":118,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"often","pron":"奥芬","meaning":"经常"},{"id":119,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"sometimes","pron":"萨姆泰姆兹","meaning":"有时"},{"id":120,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"基础补漏","word":"never","pron":"内沃儿","meaning":"从不"},{"id":121,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"grammar","pron":"格拉默","meaning":"语法"},{"id":122,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"sound","pron":"扫恩德","meaning":"声音"},{"id":123,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"complete","pron":"肯普利特","meaning":"完成；完整的"},{"id":124,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"hobby","pron":"哈比","meaning":"爱好"},{"id":125,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"country","pron":"康曲","meaning":"国家"},{"id":126,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"age","pron":"诶只","meaning":"年龄"},{"id":127,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"dream","pron":"追姆","meaning":"梦想"},{"id":128,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"everyone","pron":"埃弗里万","meaning":"人人；每个人"},{"id":129,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"mountain","pron":"猫恩滕","meaning":"山；山脉"},{"id":130,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"friendly","pron":"弗伦德利","meaning":"友好的"},{"id":131,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"engineer","pron":"恩金尼尔","meaning":"工程师"},{"id":132,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U1 Making friends","word":"world","pron":"沃尔德","meaning":"世界"},{"id":133,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"daily","pron":"得累","meaning":"每日的；日常的"},{"id":134,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"article","pron":"阿提扣","meaning":"文章"},{"id":135,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"ride","pron":"莱德","meaning":"骑；驾驶"},{"id":136,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"seldom","pron":"塞尔德姆","meaning":"不常；很少"},{"id":137,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"break","pron":"布雷克","meaning":"休息"},{"id":138,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"ring","pron":"瑞英","meaning":"（铃）响"},{"id":139,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"practice","pron":"普莱克提斯","meaning":"练习"},{"id":140,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"together","pron":"特盖泽儿","meaning":"一起"},{"id":141,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U2 Daily life","word":"grade","pron":"格雷德","meaning":"年级"},{"id":142,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"Earth","pron":"厄斯","meaning":"地球"},{"id":143,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"protect","pron":"普若泰克特","meaning":"保护"},{"id":144,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"report","pron":"瑞坡特","meaning":"报告"},{"id":145,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"part","pron":"帕特","meaning":"部分"},{"id":146,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"land","pron":"兰德","meaning":"陆地"},{"id":147,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"field","pron":"菲尔德","meaning":"田地；田野"},{"id":148,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"large","pron":"拉只","meaning":"大的"},{"id":149,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"provide","pron":"普若外德","meaning":"提供"},{"id":150,"level":3,"stage":"⚙️ 世界3｜语法机关岛","source":"七上 U3 The Earth","word":"pollution","pron":"泼卢申","meaning":"污染"},{"id":151,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"energy","pron":"恩讷吉","meaning":"能量；能源"},{"id":152,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"pollute","pron":"泼卢特","meaning":"污染"},{"id":153,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"ground","pron":"格劳恩德","meaning":"地面"},{"id":154,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"important","pron":"因坡滕特","meaning":"重要的"},{"id":155,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"fact","pron":"发克特","meaning":"事实"},{"id":156,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"own","pron":"欧恩","meaning":"自己的；拥有"},{"id":157,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"catch","pron":"凯奇","meaning":"抓住；捕捉"},{"id":158,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"few","pron":"菲优","meaning":"很少的；不多的"},{"id":159,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"away","pron":"额威","meaning":"离开；向别处"},{"id":160,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U3 The Earth","word":"problem","pron":"普绕布冷","meaning":"问题；难题"},{"id":161,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U4 Seasons","word":"wet","pron":"外特","meaning":"湿的"},{"id":162,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U4 Seasons","word":"trip","pron":"吹普","meaning":"旅行"},{"id":163,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U4 Seasons","word":"shine","pron":"沙因","meaning":"照耀"},{"id":164,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U4 Seasons","word":"spend","pron":"斯喷德","meaning":"花费；度过"},{"id":165,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U4 Seasons","word":"during","pron":"丢瑞英","meaning":"在……期间"},{"id":166,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U4 Seasons","word":"relative","pron":"瑞勒提夫","meaning":"亲戚；亲属"},{"id":167,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"diary","pron":"代额瑞","meaning":"日记"},{"id":168,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"space","pron":"斯贝斯","meaning":"太空；空间"},{"id":169,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"nervous","pron":"讷沃斯","meaning":"紧张的"},{"id":170,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"leave","pron":"利夫","meaning":"离开"},{"id":171,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"able","pron":"诶布尔","meaning":"能够的"},{"id":172,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"float","pron":"弗楼特","meaning":"漂浮"},{"id":173,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"weak","pron":"威克","meaning":"虚弱的"},{"id":174,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"breathe","pron":"布瑞兹","meaning":"呼吸"},{"id":175,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"camera","pron":"凯默若","meaning":"照相机"},{"id":176,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"machine","pron":"么西恩","meaning":"机器"},{"id":177,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U5 Visiting the moon","word":"return","pron":"瑞特恩","meaning":"返回"},{"id":178,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U6 Travelling around Asia","word":"guide","pron":"盖德","meaning":"指南；导游"},{"id":179,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U6 Travelling around Asia","word":"traditional","pron":"特若迪申诺","meaning":"传统的"},{"id":180,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七上 U6 Travelling around Asia","word":"modern","pron":"妈登","meaning":"现代的"},{"id":181,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"advice","pron":"艾德外斯","meaning":"建议"},{"id":182,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"encourage","pron":"恩克瑞只","meaning":"鼓励"},{"id":183,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"cheerful","pron":"切尔佛","meaning":"快乐的；高兴的"},{"id":184,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"community","pron":"肯缪尼提","meaning":"社区"},{"id":185,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"future","pron":"菲优彻","meaning":"未来"},{"id":186,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"smart","pron":"斯马特","meaning":"聪明的"},{"id":187,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"attention","pron":"额滕申","meaning":"注意力"},{"id":188,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"strict","pron":"斯吹克特","meaning":"严格的"},{"id":189,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"uniform","pron":"优尼佛姆","meaning":"制服；校服"},{"id":190,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"personality","pron":"珀森耐勒提","meaning":"性格；个性"},{"id":191,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"topic","pron":"塔皮克","meaning":"话题"},{"id":192,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"active","pron":"艾克提夫","meaning":"活跃的"},{"id":193,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"online","pron":"昂莱因","meaning":"在线的"},{"id":194,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"excellent","pron":"埃克瑟冷特","meaning":"优秀的；极好的"},{"id":195,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"receive","pron":"瑞西夫","meaning":"收到；接待"},{"id":196,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"key","pron":"基","meaning":"关键的；钥匙"},{"id":197,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"remain","pron":"瑞梅因","meaning":"保持；仍然是"},{"id":198,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"imagine","pron":"一麦金","meaning":"想象"},{"id":199,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"address","pron":"艾德瑞斯","meaning":"地址"},{"id":200,"level":4,"stage":"🌍 世界4｜地球探索服","source":"七下核心高频","word":"government","pron":"嘎文门特","meaning":"政府"},{"id":201,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"unique","pron":"优尼克","meaning":"独特的"},{"id":202,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"endangered","pron":"恩丹哲德","meaning":"濒危的"},{"id":203,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"huge","pron":"休只","meaning":"巨大的"},{"id":204,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"wild","pron":"外尔德","meaning":"野生的"},{"id":205,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"discover","pron":"迪斯卡沃儿","meaning":"发现；了解"},{"id":206,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"branch","pron":"布然奇","meaning":"树枝"},{"id":207,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"root","pron":"入特","meaning":"根"},{"id":208,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"silent","pron":"赛冷特","meaning":"沉默的"},{"id":209,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"human","pron":"休门","meaning":"人；人类"},{"id":210,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"oxygen","pron":"奥克西金","meaning":"氧气"},{"id":211,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"create","pron":"克瑞诶特","meaning":"创造"},{"id":212,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"environment","pron":"恩外若门特","meaning":"环境"},{"id":213,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"convenient","pron":"肯维尼恩特","meaning":"方便的"},{"id":214,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"furniture","pron":"佛尼彻","meaning":"家具"},{"id":215,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"treat","pron":"吹特","meaning":"对待"},{"id":216,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"communicate","pron":"肯缪尼凯特","meaning":"交流；沟通"},{"id":217,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"borrow","pron":"巴柔","meaning":"借；借用"},{"id":218,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"accident","pron":"艾克西登特","meaning":"事故；意外"},{"id":219,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"knowledge","pron":"纳利只","meaning":"知识"},{"id":220,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"七下核心高频","word":"spread","pron":"斯普瑞德","meaning":"传播"},{"id":221,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"inventor","pron":"因文特儿","meaning":"发明家"},{"id":222,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"musician","pron":"缪兹申","meaning":"音乐家"},{"id":223,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"scientist","pron":"赛恩提斯特","meaning":"科学家"},{"id":224,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"born","pron":"波恩","meaning":"出生"},{"id":225,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"countryside","pron":"康曲赛德","meaning":"乡村；农村"},{"id":226,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"ability","pron":"额比勒提","meaning":"能力"},{"id":227,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"perhaps","pron":"珀哈普斯","meaning":"可能；大概"},{"id":228,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"invention","pron":"因文申","meaning":"发明"},{"id":229,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"include","pron":"因克卢德","meaning":"包括；包含"},{"id":230,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U1 Encyclopaedias","word":"however","pron":"豪埃沃儿","meaning":"然而"},{"id":231,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"number","pron":"南伯","meaning":"数字；数量"},{"id":232,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"instructions","pron":"因斯吹克申兹","meaning":"指示；说明"},{"id":233,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"check","pron":"切克","meaning":"检查；核实"},{"id":234,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"wise","pron":"外兹","meaning":"有智慧的"},{"id":235,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"challenge","pron":"恰林只","meaning":"挑战"},{"id":236,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"promise","pron":"普若米斯","meaning":"承诺"},{"id":237,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"prize","pron":"普莱兹","meaning":"奖品；奖赏"},{"id":238,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"amount","pron":"额猫恩特","meaning":"数量；数额"},{"id":239,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"instead","pron":"因斯泰德","meaning":"代替；反而"},{"id":240,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U2 Numbers","word":"realize","pron":"瑞额莱兹","meaning":"意识到"},{"id":241,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"order","pron":"奥德儿","meaning":"订购；命令"},{"id":242,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"compare","pron":"肯佩尔","meaning":"比较"},{"id":243,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"keyboard","pron":"基波德","meaning":"键盘"},{"id":244,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"mouse","pron":"猫斯","meaning":"鼠标"},{"id":245,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"type","pron":"泰普","meaning":"打字；类型"},{"id":246,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"brain","pron":"布雷因","meaning":"大脑"},{"id":247,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"control","pron":"肯吹欧尔","meaning":"控制"},{"id":248,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"depend","pron":"迪喷德","meaning":"依靠"},{"id":249,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"speed","pron":"斯必德","meaning":"速度"},{"id":250,"level":5,"stage":"🏫 世界5｜校园冒险城","source":"八上 U3 Computers","word":"operate","pron":"奥珀瑞特","meaning":"操作；运转"},{"id":251,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"advertisement","pron":"额德沃提斯门特","meaning":"广告"},{"id":252,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"funny","pron":"法尼","meaning":"好笑的"},{"id":253,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"telephone","pron":"泰勒丰","meaning":"电话"},{"id":254,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"wheel","pron":"威尔","meaning":"轮子"},{"id":255,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"comfortable","pron":"康弗特布尔","meaning":"舒适的"},{"id":256,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"century","pron":"森彻瑞","meaning":"世纪"},{"id":257,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"passenger","pron":"帕森哲","meaning":"乘客"},{"id":258,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"practical","pron":"普莱克提扣","meaning":"实用的"},{"id":259,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"distance","pron":"迪斯滕斯","meaning":"距离"},{"id":260,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U4 Inventions","word":"develop","pron":"迪外勒普","meaning":"开发；发展"},{"id":261,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"educational","pron":"埃居凯申诺","meaning":"教育的"},{"id":262,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"exchange","pron":"伊克斯切因只","meaning":"交流；互访"},{"id":263,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"culture","pron":"卡尔彻","meaning":"文化"},{"id":264,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"host","pron":"后斯特","meaning":"主人"},{"id":265,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"local","pron":"楼扣","meaning":"当地的"},{"id":266,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"guest","pron":"盖斯特","meaning":"客人"},{"id":267,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"experience","pron":"伊克斯皮瑞恩斯","meaning":"经历；体验"},{"id":268,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"already","pron":"奥瑞迪","meaning":"已经"},{"id":269,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"introduce","pron":"因吹丢斯","meaning":"介绍"},{"id":270,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U5 Educational exchanges","word":"success","pron":"萨克塞斯","meaning":"成功"},{"id":271,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"ancient","pron":"诶因申特","meaning":"古代的"},{"id":272,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"war","pron":"沃尔","meaning":"战争"},{"id":273,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"understand","pron":"安德斯丹德","meaning":"理解"},{"id":274,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"difference","pron":"迪弗伦斯","meaning":"差别"},{"id":275,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"captain","pron":"凯普滕","meaning":"首领；队长"},{"id":276,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"soldier","pron":"搜尔哲","meaning":"士兵"},{"id":277,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"pull","pron":"普尔","meaning":"拉；拖"},{"id":278,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"celebrate","pron":"塞勒布瑞特","meaning":"庆祝"},{"id":279,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"secret","pron":"西克瑞特","meaning":"秘密"},{"id":280,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U6 Ancient stories","word":"succeed","pron":"萨克西德","meaning":"成功"},{"id":281,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"memory","pron":"麦默瑞","meaning":"记忆；记忆力"},{"id":282,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"lose","pron":"卢兹","meaning":"失去"},{"id":283,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"improve","pron":"因普鲁夫","meaning":"改善；提高"},{"id":284,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"mention","pron":"门申","meaning":"提到"},{"id":285,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"method","pron":"麦色德","meaning":"方法"},{"id":286,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"spelling","pron":"斯佩林","meaning":"拼写"},{"id":287,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"mind","pron":"麦因德","meaning":"头脑；介意"},{"id":288,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"unless","pron":"安莱斯","meaning":"除非"},{"id":289,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"trouble","pron":"特拉布尔","meaning":"困难；麻烦"},{"id":290,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U7 Memory","word":"similar","pron":"西米勒儿","meaning":"相似的"},{"id":291,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"speech","pron":"斯必奇","meaning":"演说；发言"},{"id":292,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"notice","pron":"闹提斯","meaning":"通告；注意"},{"id":293,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"competition","pron":"康佩提申","meaning":"比赛；竞赛"},{"id":294,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"chance","pron":"恰恩斯","meaning":"机会"},{"id":295,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"winner","pron":"威讷儿","meaning":"获胜者"},{"id":296,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"advise","pron":"艾德外兹","meaning":"建议（动词）"},{"id":297,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"several","pron":"塞弗若","meaning":"几个；一些"},{"id":298,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"opinion","pron":"额拼尼恩","meaning":"意见"},{"id":299,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"suggestion","pron":"萨杰斯琴","meaning":"建议（名词）"},{"id":300,"level":6,"stage":"👾 世界6｜八上Boss塔","source":"八上 U8 English week","word":"choose","pron":"厨兹","meaning":"选择"}];
+const WORLDS = [
+  {id:1,title:"🧱 世界1｜新手出生点",range:"1–50",desc:"代词 + 核心动词"},
+  {id:2,title:"🏃 世界2｜动词跑酷城",range:"51–100",desc:"动作词 + 交流词"},
+  {id:3,title:"⚙️ 世界3｜语法机关岛",range:"101–150",desc:"连接词 + 教材起步"},
+  {id:4,title:"🌍 世界4｜地球探索服",range:"151–200",desc:"七年级自然与生活"},
+  {id:5,title:"🏫 世界5｜校园冒险城",range:"201–250",desc:"七年级高频 + 八上起步"},
+  {id:6,title:"👾 世界6｜八上Boss塔",range:"251–300",desc:"八上重点单元词"}
+];
+const MODES = [
+  {id:"en-zh",icon:"🔤",title:"英选中",desc:"看到英文，从4个中文意思中选择"},
+  {id:"audio-zh",icon:"🎧",title:"盲听选义",desc:"看不见拼写，点击发音后选中文"},
+  {id:"zh-en",icon:"🇨🇳",title:"中选英",desc:"看到中文，从4个英文中选择"},
+  {id:"audio-spell",icon:"⌨️",title:"盲听拼写",desc:"只听发音，输入完整英文单词"},
+  {id:"zh-spell",icon:"✍️",title:"中文拼写",desc:"看到中文，输入完整英文单词"},
+  {id:"mixed",icon:"👾",title:"Boss混合考",desc:"五种题型随机出现，模拟真考试"}
+];
+
+let selectedWorld = 1, selectedMode = "en-zh";
+let questions = [], qIndex = 0, score = 0, streak = 0, maxStreak = 0, answered = false;
+let currentWrong = [], previousConfig = null;
+const mastered = new Set(JSON.parse(localStorage.getItem("eng300_mastered") || "[]"));
+const wrongMap = JSON.parse(localStorage.getItem("eng300_wrong") || "{}");
+
+const $ = id => document.getElementById(id);
+const shuffle = a => [...a].sort(()=>Math.random()-.5);
+function saveData(){
+  localStorage.setItem("eng300_mastered",JSON.stringify([...mastered]));
+  localStorage.setItem("eng300_wrong",JSON.stringify(wrongMap));
+}
+function uniqueBy(arr,keyFn){
+  const seen=new Set();return arr.filter(x=>{const k=keyFn(x);if(seen.has(k))return false;seen.add(k);return true});
+}
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+  $(id).classList.add("active"); window.scrollTo({top:0,behavior:"smooth"});
+}
+function toast(msg){
+  $("toast").textContent=msg;$("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),1800);
+}
+function getWorldProgress(id){
+  const pool=WORDS.filter(w=>w.level===id);
+  return Math.round(pool.filter(w=>mastered.has(w.word)).length/pool.length*100);
+}
+function renderWorlds(){
+  const grid=$("worldGrid");grid.innerHTML="";
+  WORLDS.forEach(w=>{
+    const p=getWorldProgress(w.id);
+    const btn=document.createElement("button");
+    btn.className="world-card"+(selectedWorld===w.id?" selected":"");
+    btn.innerHTML=`<h3>${w.title}</h3><p>${w.range}｜${w.desc}</p><small>已掌握 ${p}%</small><div class="progress-mini"><span style="width:${p}%"></span></div>`;
+    btn.onclick=()=>{selectedWorld=w.id;renderWorlds()};
+    grid.appendChild(btn);
+  });
+  const all=document.createElement("button");
+  all.className="world-card all"+(selectedWorld==="all"?" selected":"");
+  const total=Math.round(mastered.size/WORDS.length*100);
+  all.innerHTML=`<h3>🌈 全地图随机</h3><p>1–300｜六个世界大乱斗</p><small>总掌握 ${total}%</small><div class="progress-mini"><span style="width:${total}%"></span></div>`;
+  all.onclick=()=>{selectedWorld="all";renderWorlds()};grid.appendChild(all);
+}
+function renderModes(){
+  const grid=$("modeGrid");grid.innerHTML="";
+  MODES.forEach(m=>{
+    const btn=document.createElement("button");
+    btn.className="mode"+(selectedMode===m.id?" selected":"");
+    btn.innerHTML=`<b>${m.icon} ${m.title}</b><small>${m.desc}</small>`;
+    btn.onclick=()=>{selectedMode=m.id;renderModes()};
+    grid.appendChild(btn);
+  });
+}
+function localSpeak(word){
+  if(!("speechSynthesis" in window)){toast("这台电脑没有本机语音");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(word);
+  u.lang="en-US";u.rate=Number($("speechRate").value)||.82;u.pitch=1;
+  const voices=speechSynthesis.getVoices();
+  u.voice=voices.find(v=>/en-US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;
+  speechSynthesis.speak(u);
+}
+function playWord(word){
+  const source=$("audioSource").value;
+  if(source==="local"){localSpeak(word);return}
+  let done=false;
+  const fallback=()=>{if(done)return;done=true;if(source==="youdao")toast("词典音源失败，已切换本机语音");localSpeak(word)};
+  const audio=new Audio(`https://dict.youdao.com/dictvoice?type=0&audio=${encodeURIComponent(word)}`);
+  audio.preload="auto";
+  audio.onplaying=()=>{done=true};
+  audio.onerror=fallback;
+  const timer=setTimeout(fallback,3500);
+  audio.onended=()=>clearTimeout(timer);
+  audio.play().catch(fallback);
+}
+function getPool(){
+  if(selectedWorld==="all") return WORDS;
+  if(selectedWorld==="wrong") return WORDS.filter(w=>wrongMap[w.word]);
+  return WORDS.filter(w=>w.level===selectedWorld);
+}
+function makeOptions(word,type){
+  const sameWorld=WORDS.filter(w=>w.level===word.level && w.word!==word.word);
+  const allOthers=WORDS.filter(w=>w.word!==word.word);
+  const source=shuffle([...sameWorld,...allOthers]);
+  const key=type==="zh-en"?x=>x.word.toLowerCase():x=>x.meaning;
+  const candidates=uniqueBy(source,key).filter(x=>key(x)!==key(word)).slice(0,3);
+  return shuffle([word,...candidates]);
+}
+function buildQuestions(pool,count,mode){
+  const base=shuffle(pool);
+  const selected=[];
+  for(let i=0;i<count;i++) selected.push(base[i%base.length]);
+  const types=["en-zh","audio-zh","zh-en","audio-spell","zh-spell"];
+  return selected.map(w=>({word:w,type:mode==="mixed"?types[Math.floor(Math.random()*types.length)]:mode}));
+}
+function startExam(customPool=null){
+  const pool=customPool||getPool();
+  if(!pool.length){toast("错题本还是空的，先去闯关吧");return}
+  const count=Math.min(Number($("countSelect").value),pool.length);
+  questions=buildQuestions(pool,count,selectedMode);
+  previousConfig={world:selectedWorld,mode:selectedMode,count};
+  qIndex=0;score=0;streak=0;maxStreak=0;answered=false;currentWrong=[];
+  showScreen("quizScreen");renderQuestion();
+}
+function modeLabel(type){
+  return {
+    "en-zh":"🔤 英选中","audio-zh":"🎧 盲听选义","zh-en":"🇨🇳 中选英",
+    "audio-spell":"⌨️ 盲听拼写","zh-spell":"✍️ 中文拼写"
+  }[type];
+}
+function renderQuestion(){
+  answered=false;
+  const q=questions[qIndex], w=q.word;
+  $("questionType").textContent=modeLabel(q.type);
+  $("questionNumber").textContent=`第 ${qIndex+1} / ${questions.length} 题`;
+  $("progressBar").style.width=`${qIndex/questions.length*100}%`;
+  $("scoreStat").textContent=`⭐ ${score}`;
+  $("streakStat").textContent=`🔥 ${streak}`;
+  $("options").innerHTML="";$("feedback").className="feedback";$("feedback").innerHTML="";
+  $("nextBtn").classList.remove("show");$("spellBox").style.display="none";
+  const area=$("questionArea");area.innerHTML="";
+  if(q.type==="en-zh"){
+    area.innerHTML=`<div class="prompt">${escapeHtml(w.word)}</div><div class="subprompt">选择正确的中文意思</div>`;
+    renderOptions(makeOptions(w,q.type),q.type);
+  }else if(q.type==="audio-zh"){
+    area.innerHTML=`<button class="audio-big" onclick="playWord('${jsSafe(w.word)}')">🔊 点击播放发音</button><div class="subprompt">单词拼写已隐藏，只凭耳朵选择意思</div>`;
+    renderOptions(makeOptions(w,q.type),q.type);
+  }else if(q.type==="zh-en"){
+    area.innerHTML=`<div class="prompt meaning">${escapeHtml(w.meaning)}</div><div class="subprompt">选择正确的英文单词</div>`;
+    renderOptions(makeOptions(w,q.type),q.type);
+  }else{
+    if(q.type==="audio-spell"){
+      area.innerHTML=`<button class="audio-big" onclick="playWord('${jsSafe(w.word)}')">🔊 点击播放发音</button><div class="subprompt">看不见英文，输入你听到的单词</div>`;
+    }else{
+      area.innerHTML=`<div class="prompt meaning">${escapeHtml(w.meaning)}</div><div class="subprompt">输入对应的英文单词</div>`;
+    }
+    $("spellBox").style.display="block";$("spellInput").value="";setTimeout(()=>$("spellInput").focus(),80);
+  }
+}
+function renderOptions(opts,type){
+  opts.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="option";
+    b.innerHTML=type==="zh-en"?`<b>${escapeHtml(o.word)}</b>`:`<b>${escapeHtml(o.meaning)}</b>`;
+    b.dataset.word=o.word;b.onclick=()=>answerChoice(b,o.word);$("options").appendChild(b);
+  });
+}
+function recordAnswer(correct,w){
+  answered=true;
+  if(correct){score++;streak++;maxStreak=Math.max(maxStreak,streak);mastered.add(w.word)}
+  else{
+    streak=0;currentWrong.push(w);
+    wrongMap[w.word]={count:(wrongMap[w.word]?.count||0)+1,last:Date.now()};
+  }
+  saveData();
+}
+function answerChoice(btn,chosen){
+  if(answered)return;
+  const q=questions[qIndex],w=q.word,correct=chosen===w.word;
+  document.querySelectorAll(".option").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.word===w.word)b.classList.add("correct");
+  });
+  if(!correct)btn.classList.add("wrong");
+  recordAnswer(correct,w);showFeedback(correct,w);
+}
+function normalize(s){return s.trim().toLowerCase().replace(/[’']/g,"'")}
+function submitSpelling(){
+  if(answered)return;
+  const q=questions[qIndex],w=q.word;
+  const val=$("spellInput").value;
+  if(!val.trim()){toast("先输入一个答案");return}
+  const correct=normalize(val)===normalize(w.word);
+  $("spellInput").disabled=true;
+  $("spellInput").style.borderColor=correct?"#35aa74":"#e74e4e";
+  recordAnswer(correct,w);showFeedback(correct,w);
+}
+function showFeedback(correct,w){
+  const f=$("feedback");f.className="feedback show "+(correct?"good":"bad");
+  f.innerHTML=`<div class="answer-word">${correct?"✅ 答对了！":"❌ 正确答案："} ${escapeHtml(w.word)} <button class="icon-btn" onclick="playWord('${jsSafe(w.word)}')">🔊</button></div>
+  <div>🗣️ 中文近似音：<b>${escapeHtml(w.pron)}</b></div>
+  <div>🇨🇳 核心意思：<b>${escapeHtml(w.meaning)}</b></div>
+  <div style="color:#68758c">📚 ${escapeHtml(w.source)}</div>`;
+  $("nextBtn").classList.add("show");
+  $("scoreStat").textContent=`⭐ ${score}`;$("streakStat").textContent=`🔥 ${streak}`;
+}
+function nextQuestion(){
+  if(!answered)return;
+  qIndex++;
+  $("spellInput").disabled=false;$("spellInput").style.borderColor="";
+  if(qIndex>=questions.length){finishExam()}else renderQuestion();
+}
+function finishExam(){
+  $("progressBar").style.width="100%";
+  const percent=Math.round(score/questions.length*100);
+  $("correctCount").textContent=score;$("wrongCount").textContent=questions.length-score;$("bestStreak").textContent=maxStreak;
+  $("resultScore").textContent=percent+"%";
+  let emoji,title,msg;
+  if(percent>=90){emoji="👑";title="王者通关！";msg="这局已经很稳了，可以进入下一世界。";confetti()}
+  else if(percent>=80){emoji="🏆";title="成功通关！";msg="达到过关线，错词再复活一次就更稳。";confetti()}
+  else if(percent>=60){emoji="🛡️";title="差一点通关";msg="不用重做全部，只练错题最省力。"}
+  else{emoji="❤️";title="已找到复活点";msg="这不是失败，说明系统准确找到了需要补的词。"}
+  $("resultEmoji").textContent=emoji;$("resultTitle").textContent=title;$("resultMessage").textContent=msg;
+  showScreen("resultScreen");renderWorlds();
+}
+function renderWrongBook(){
+  const list=$("wrongList");list.innerHTML="";
+  const items=WORDS.filter(w=>wrongMap[w.word]).sort((a,b)=>(wrongMap[b.word].count-wrongMap[a.word].count));
+  if(!items.length){list.innerHTML="<div style='padding:30px;text-align:center;font-weight:900'>🎉 错题本是空的，暂时没有怪兽！</div>";$("startWrongBtn").style.display="none"}
+  else{
+    $("startWrongBtn").style.display="block";
+    items.forEach(w=>{
+      const div=document.createElement("div");div.className="wrong-item";
+      div.innerHTML=`<div><b>${escapeHtml(w.word)}｜${escapeHtml(w.meaning)}</b><small>近似音：${escapeHtml(w.pron)}｜错 ${wrongMap[w.word].count} 次</small></div>
+      <button class="icon-btn" onclick="playWord('${jsSafe(w.word)}')">🔊</button>`;
+      list.appendChild(div);
+    });
+  }
+  showScreen("wrongScreen");
+}
+function startWrong(){
+  selectedWorld="wrong";selectedMode="mixed";renderModes();
+  $("countSelect").value=String(Math.min(20,WORDS.filter(w=>wrongMap[w.word]).length)||10);
+  startExam();
+}
+function confetti(){
+  const icons=["⭐","🪙","💎","🎉","🟦","🟩","🟨"];
+  for(let i=0;i<38;i++){
+    const d=document.createElement("div");d.className="confetti";d.textContent=icons[Math.floor(Math.random()*icons.length)];
+    d.style.left=Math.random()*100+"vw";d.style.animationDelay=Math.random()*.7+"s";document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3000);
+  }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+function jsSafe(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+$("startBtn").onclick=()=>startExam();
+$("soundTestBtn").onclick=()=>playWord("answer");
+$("wrongBookBtn").onclick=renderWrongBook;
+$("wrongHomeBtn").onclick=()=>showScreen("setupScreen");
+$("startWrongBtn").onclick=startWrong;
+$("quitBtn").onclick=()=>{if(confirm("退出本局？当前已经答过的题仍会记入记录。")){showScreen("setupScreen");renderWorlds()}};
+$("submitSpell").onclick=submitSpelling;
+$("nextBtn").onclick=nextQuestion;
+$("homeBtn").onclick=()=>showScreen("setupScreen");
+$("retryBtn").onclick=()=>{selectedWorld=previousConfig.world;selectedMode=previousConfig.mode;startExam()};
+$("reviewWrongBtn").onclick=()=>{if(currentWrong.length){selectedMode="mixed";startExam(uniqueBy(currentWrong,x=>x.word))}else toast("本局没有错题，太强了！")};
+$("resetBtn").onclick=()=>{if(confirm("确定清空所有掌握进度和错题记录吗？")){localStorage.removeItem("eng300_mastered");localStorage.removeItem("eng300_wrong");location.reload()}};
+$("spellInput").addEventListener("keydown",e=>{if(e.key==="Enter"){answered?nextQuestion():submitSpelling()}});
+document.addEventListener("keydown",e=>{
+  if(!$("quizScreen").classList.contains("active"))return;
+  if(!answered && ["1","2","3","4"].includes(e.key)){
+    const buttons=[...document.querySelectorAll(".option:not(:disabled)")];buttons[Number(e.key)-1]?.click();
+  }else if(answered && e.key==="Enter")nextQuestion();
+});
+renderWorlds();renderModes();
+</script>
+</body>
+</html>
